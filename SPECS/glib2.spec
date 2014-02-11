@@ -1,13 +1,15 @@
 Summary: A library of handy utility functions
 Name: glib2
 Version: 2.36.3
-Release: 2%{?dist}
+Release: 5%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
 #VCS: git:git://git.gnome.org/glib
 Source: http://download.gnome.org/sources/glib/2.36/glib-%{version}.tar.xz
 Patch0: 0001-Revert-g_file_set_contents-don-t-fsync-on-ext3-4.patch
+Patch1: GCancellable_drop_lock_for_callback.patch
+Patch2: gmain_fix_double_unlock.patch
 
 BuildRequires: pkgconfig
 BuildRequires: gettext
@@ -66,6 +68,8 @@ The glib2-fam package contains the FAM (File Alteration Monitor) module for GIO.
 %prep
 %setup -q -n glib-%{version}
 %patch0 -p1
+%patch1 -p1
+%patch2 -p1
 
 autoreconf -i -f
 
@@ -188,6 +192,18 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_libdir}/gio/modules/libgiofam.so
 
 %changelog
+* Tue Feb 11 2014 Colin Walters <walters@redhat.com> - 2.36.3-5
+- Backport patch to fix gnome-shell lockups
+  Resolves: #1030601
+- Backport patch to fix vmtoolsd hangs
+  Resolves: #1063789
+
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 2.36.3-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 2.36.3-3
+- Mass rebuild 2013-12-27
+
 * Thu Jun 20 2013 Colin Walters <walters@redhat.com> - 2.36.3-2
 - Backport patch from upstream to fix dconf corruption, among
   other failures. (#975521)
