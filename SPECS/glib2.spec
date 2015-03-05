@@ -1,15 +1,12 @@
 Summary: A library of handy utility functions
 Name: glib2
-Version: 2.36.3
-Release: 5%{?dist}
+Version: 2.40.0
+Release: 4%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
 #VCS: git:git://git.gnome.org/glib
-Source: http://download.gnome.org/sources/glib/2.36/glib-%{version}.tar.xz
-Patch0: 0001-Revert-g_file_set_contents-don-t-fsync-on-ext3-4.patch
-Patch1: GCancellable_drop_lock_for_callback.patch
-Patch2: gmain_fix_double_unlock.patch
+Source: http://download.gnome.org/sources/glib/2.40/glib-%{version}.tar.xz
 
 BuildRequires: pkgconfig
 BuildRequires: gettext
@@ -27,6 +24,9 @@ BuildRequires: python-devel
 BuildRequires: libffi-devel
 BuildRequires: elfutils-libelf-devel
 BuildRequires: chrpath
+
+Patch0: revert-g-source-remove-critical.patch
+Patch1: add-back-g-memmove.patch
 
 # required for GIO content-type support
 Requires: shared-mime-info
@@ -67,9 +67,8 @@ The glib2-fam package contains the FAM (File Alteration Monitor) module for GIO.
 
 %prep
 %setup -q -n glib-%{version}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
+%patch0 -p1 -b .revert-g-source-remove-critical
+%patch1 -p1 -b .add-back-g-memmove
 
 autoreconf -i -f
 
@@ -138,6 +137,7 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %dir %{_datadir}/bash-completion/completions
 %{_datadir}/bash-completion/completions/gdbus
 %{_datadir}/bash-completion/completions/gsettings
+%{_datadir}/bash-completion/completions/gapplication
 %dir %{_datadir}/glib-2.0
 %dir %{_datadir}/glib-2.0/schemas
 %dir %{_libdir}/gio
@@ -147,10 +147,12 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_bindir}/glib-compile-schemas
 %{_bindir}/gsettings
 %{_bindir}/gdbus
+%{_bindir}/gapplication
 %doc %{_mandir}/man1/gio-querymodules.1.gz
 %doc %{_mandir}/man1/glib-compile-schemas.1.gz
 %doc %{_mandir}/man1/gsettings.1.gz
 %doc %{_mandir}/man1/gdbus.1.gz
+%doc %{_mandir}/man1/gapplication.1.gz
 
 %files devel
 %{_libdir}/lib*.so
@@ -192,6 +194,18 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_libdir}/gio/modules/libgiofam.so
 
 %changelog
+* Wed Sep 03 2014 Ray Strode <rstrode@redhat.com> 2.40.0-4
+- Add back g_memmove define for backward compat
+  Related: #1104372
+
+* Wed Sep 03 2014 Ray Strode <rstrode@redhat.com> 2.40.0-3
+- Revert glib2 critical for better bug-for-bug 2.36.3 backward compatibility
+  Resolves: #1132624
+
+* Mon Mar 24 2014 Colin Walters <walters@redhat.com> - 2.40.0-1
+- Update to 2.40.0
+- Resolves: #1104372
+
 * Tue Feb 11 2014 Colin Walters <walters@redhat.com> - 2.36.3-5
 - Backport patch to fix gnome-shell lockups
   Resolves: #1030601
