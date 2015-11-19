@@ -1,13 +1,14 @@
 Summary: A library of handy utility functions
 Name: glib2
-Version: 2.40.0
-Release: 4%{?dist}
+Version: 2.42.2
+Release: 5%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
 #VCS: git:git://git.gnome.org/glib
-Source: http://download.gnome.org/sources/glib/2.40/glib-%{version}.tar.xz
+Source: http://download.gnome.org/sources/glib/2.42/glib-%{version}.tar.xz
 
+BuildRequires: git
 BuildRequires: pkgconfig
 BuildRequires: gettext
 BuildRequires: libattr-devel
@@ -27,6 +28,8 @@ BuildRequires: chrpath
 
 Patch0: revert-g-source-remove-critical.patch
 Patch1: add-back-g-memmove.patch
+Patch2: gdbus-silence-exit-on-close.patch
+Patch3: ffi-marshal-flags-like-enums.patch
 
 # required for GIO content-type support
 Requires: shared-mime-info
@@ -41,8 +44,8 @@ as an event loop, threads, dynamic loading, and an object system.
 %package devel
 Summary: A library of handy utility functions
 Group: Development/Libraries
-Requires: %{name} = %{version}-%{release}
 Obsoletes: glib2-static < 2.32.1-2
+Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
 The glib2-devel package includes the header files for the GLib library.
@@ -59,16 +62,14 @@ The glib2-doc package includes documentation for the GLib library.
 %package fam
 Summary: FAM monitoring module for GIO
 Group: Development/Libraries
-Requires: %{name} = %{version}-%{release}
+Requires: %{name}%{?_isa} = %{version}-%{release}
 BuildRequires: gamin-devel
 
 %description fam
 The glib2-fam package contains the FAM (File Alteration Monitor) module for GIO.
 
 %prep
-%setup -q -n glib-%{version}
-%patch0 -p1 -b .revert-g-source-remove-critical
-%patch1 -p1 -b .add-back-g-memmove
+%autosetup -Sgit -n glib-%{version}
 
 autoreconf -i -f
 
@@ -194,6 +195,22 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_libdir}/gio/modules/libgiofam.so
 
 %changelog
+* Tue Sep 29 2015 Colin Walters <walters@redhat.com> - 2.42.2-5
+- Add patch to fix FFI marshaling on BE architectures
+- Resolves: #1260577
+
+* Thu Aug 06 2015 Colin Walters <walters@redhat.com> - 2.42.2-4
+- Add patch to silence gdbus exit-on-disconnect; Resolves #1177076
+
+* Thu Jul 02 2015 Colin Walters <walters@redhat.com> - 2.42.2-3
+- rebuilt; Resolves #1238463
+
+* Thu Mar 19 2015 Richard Hughes <rhughes@redhat.com> - 2.42.2-2
+- Update to 2.42.2
+- [walters] Switch to autosetup -Sgit for less painful patch management
+- [walters] Actually forward port patches
+- Resolves: #1203755
+
 * Wed Sep 03 2014 Ray Strode <rstrode@redhat.com> 2.40.0-4
 - Add back g_memmove define for backward compat
   Related: #1104372
