@@ -1,7 +1,7 @@
 Summary: A library of handy utility functions
 Name: glib2
-Version: 2.42.2
-Release: 5%{?dist}
+Version: 2.46.2
+Release: 4%{?dist}
 License: LGPLv2+
 Group: System Environment/Libraries
 URL: http://www.gtk.org
@@ -26,10 +26,14 @@ BuildRequires: libffi-devel
 BuildRequires: elfutils-libelf-devel
 BuildRequires: chrpath
 
+# Avoid deprecating things introduced since the first version of glib
+# built in RHEL7, as some projects use `-Werror` and such.
 Patch0: revert-g-source-remove-critical.patch
 Patch1: add-back-g-memmove.patch
-Patch2: gdbus-silence-exit-on-close.patch
-Patch3: ffi-marshal-flags-like-enums.patch
+# Backports from glib-2-46 upstream
+Patch2: 0001-GDBusProxy-Fix-a-memory-leak-during-initialization.patch
+Patch3: 0001-GVariant-text-fix-scan-of-positional-parameters.patch
+Patch4: 0001-file-monitors-reorder-some-code-to-avoid-segfault.patch
 
 # required for GIO content-type support
 Requires: shared-mime-info
@@ -195,6 +199,16 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_libdir}/gio/modules/libgiofam.so
 
 %changelog
+* Wed Sep 14 2016 Kalev Lember <klember@redhat.com> - 2.46.2-4
+- Backport a patch to fix a segfault in file monitor code
+- Resolves: #1375753
+
+* Tue Mar 08 2016 Colin Walters <walters@redhat.com> - 2.46.2-3
+- Rebase to 2.46.2
+- Backport two additional notable+applicable patches from upstream
+  branch
+- Resolves: #1305515
+
 * Tue Sep 29 2015 Colin Walters <walters@redhat.com> - 2.42.2-5
 - Add patch to fix FFI marshaling on BE architectures
 - Resolves: #1260577
