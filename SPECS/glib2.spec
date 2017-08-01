@@ -1,18 +1,21 @@
-Summary: A library of handy utility functions
+%global _changelog_trimtime %(date +%s -d "1 year ago")
+
 Name: glib2
-Version: 2.46.2
-Release: 4%{?dist}
+Version: 2.50.3
+Release: 3%{?dist}
+Summary: A library of handy utility functions
+
 License: LGPLv2+
-Group: System Environment/Libraries
 URL: http://www.gtk.org
-#VCS: git:git://git.gnome.org/glib
-Source: http://download.gnome.org/sources/glib/2.42/glib-%{version}.tar.xz
+Source0: http://download.gnome.org/sources/glib/2.50/glib-%{version}.tar.xz
 
 BuildRequires: git
 BuildRequires: pkgconfig
 BuildRequires: gettext
 BuildRequires: libattr-devel
+BuildRequires: libmount-devel
 BuildRequires: libselinux-devel
+BuildRequires: pkgconfig(libpcre)
 # for sys/inotify.h
 BuildRequires: glibc-devel
 BuildRequires: zlib-devel
@@ -26,16 +29,17 @@ BuildRequires: libffi-devel
 BuildRequires: elfutils-libelf-devel
 BuildRequires: chrpath
 
+# Patches we're carrying specifically for RHEL7:
 # Avoid deprecating things introduced since the first version of glib
 # built in RHEL7, as some projects use `-Werror` and such.
 Patch0: revert-g-source-remove-critical.patch
 Patch1: add-back-g-memmove.patch
-# Backports from glib-2-46 upstream
-Patch2: 0001-GDBusProxy-Fix-a-memory-leak-during-initialization.patch
-Patch3: 0001-GVariant-text-fix-scan-of-positional-parameters.patch
-Patch4: 0001-file-monitors-reorder-some-code-to-avoid-segfault.patch
 
-# required for GIO content-type support
+# Patches on top of 2.50+
+Patch2: 0001-gio-fam-Remove-leftover-debug-print.patch
+Patch3: 0001-gdbus-fix-use-after-free.patch
+
+# for GIO content-type support
 Requires: shared-mime-info
 
 %description
@@ -47,8 +51,6 @@ as an event loop, threads, dynamic loading, and an object system.
 
 %package devel
 Summary: A library of handy utility functions
-Group: Development/Libraries
-Obsoletes: glib2-static < 2.32.1-2
 Requires: %{name}%{?_isa} = %{version}-%{release}
 
 %description devel
@@ -56,7 +58,6 @@ The glib2-devel package includes the header files for the GLib library.
 
 %package doc
 Summary: A library of handy utility functions
-Group: Development/Libraries
 Requires: %{name} = %{version}-%{release}
 BuildArch: noarch
 
@@ -65,12 +66,26 @@ The glib2-doc package includes documentation for the GLib library.
 
 %package fam
 Summary: FAM monitoring module for GIO
-Group: Development/Libraries
 Requires: %{name}%{?_isa} = %{version}-%{release}
 BuildRequires: gamin-devel
 
 %description fam
 The glib2-fam package contains the FAM (File Alteration Monitor) module for GIO.
+
+%package static
+Summary: glib static
+Requires: %{name}-devel = %{version}-%{release}
+
+%description static
+The %{name}-static subpackage contains static libraries for %{name}.
+
+%package tests
+Summary: Tests for the glib2 package
+Requires: %{name}%{?_isa} = %{version}-%{release}
+
+%description tests
+The glib2-tests package contains tests that can be used to verify
+the functionality of the installed glib2 package.
 
 %prep
 %autosetup -Sgit -n glib-%{version}
@@ -81,8 +96,10 @@ autoreconf -i -f
 # Support builds of both git snapshots and tarballs packed with autogoo
 (if ! test -x configure; then NOCONFIGURE=1 ./autogen.sh; CONFIGFLAGS=--enable-gtk-doc; fi;
  %configure $CONFIGFLAGS \
+           --with-pcre=system \
            --enable-systemtap \
-           --disable-static
+           --enable-static \
+           --enable-installed-tests
 )
 
 make %{?_smp_mflags}
@@ -132,7 +149,8 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 
 
 %files -f glib20.lang
-%doc AUTHORS COPYING NEWS README
+%license COPYING
+%doc AUTHORS NEWS README
 %{_libdir}/libglib-2.0.so.*
 %{_libdir}/libgthread-2.0.so.*
 %{_libdir}/libgmodule-2.0.so.*
@@ -148,16 +166,18 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %dir %{_libdir}/gio
 %dir %{_libdir}/gio/modules
 %ghost %{_libdir}/gio/modules/giomodule.cache
+%{_bindir}/gio
 %{_bindir}/gio-querymodules*
 %{_bindir}/glib-compile-schemas
 %{_bindir}/gsettings
 %{_bindir}/gdbus
 %{_bindir}/gapplication
-%doc %{_mandir}/man1/gio-querymodules.1.gz
-%doc %{_mandir}/man1/glib-compile-schemas.1.gz
-%doc %{_mandir}/man1/gsettings.1.gz
-%doc %{_mandir}/man1/gdbus.1.gz
-%doc %{_mandir}/man1/gapplication.1.gz
+%{_mandir}/man1/gio.1*
+%{_mandir}/man1/gio-querymodules.1*
+%{_mandir}/man1/glib-compile-schemas.1*
+%{_mandir}/man1/gsettings.1*
+%{_mandir}/man1/gdbus.1*
+%{_mandir}/man1/gapplication.1*
 
 %files devel
 %{_libdir}/lib*.so
@@ -179,18 +199,18 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_bindir}/gresource
 %{_datadir}/glib-2.0/codegen
 %attr (0755, root, root) %{_bindir}/gtester-report
-%doc %{_mandir}/man1/glib-genmarshal.1.gz
-%doc %{_mandir}/man1/glib-gettextize.1.gz
-%doc %{_mandir}/man1/glib-mkenums.1.gz
-%doc %{_mandir}/man1/gobject-query.1.gz
-%doc %{_mandir}/man1/gtester-report.1.gz
-%doc %{_mandir}/man1/gtester.1.gz
-%doc %{_mandir}/man1/gdbus-codegen.1.gz
-%doc %{_mandir}/man1/glib-compile-resources.1.gz
-%doc %{_mandir}/man1/gresource.1.gz
-%{_datadir}/gdb/auto-load%{_libdir}/libglib-2.0.so.*-gdb.py*
-%{_datadir}/gdb/auto-load%{_libdir}/libgobject-2.0.so.*-gdb.py*
-%{_datadir}/systemtap/tapset/*.stp
+%{_mandir}/man1/glib-genmarshal.1*
+%{_mandir}/man1/glib-gettextize.1*
+%{_mandir}/man1/glib-mkenums.1*
+%{_mandir}/man1/gobject-query.1*
+%{_mandir}/man1/gtester-report.1*
+%{_mandir}/man1/gtester.1*
+%{_mandir}/man1/gdbus-codegen.1*
+%{_mandir}/man1/glib-compile-resources.1*
+%{_mandir}/man1/gresource.1*
+%{_datadir}/gdb/
+%{_datadir}/gettext/
+%{_datadir}/systemtap/
 
 %files doc
 %doc %{_datadir}/gtk-doc/html/*
@@ -198,7 +218,34 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %files fam
 %{_libdir}/gio/modules/libgiofam.so
 
+%files static
+%{_libdir}/libgio-2.0.a
+%{_libdir}/libglib-2.0.a
+%{_libdir}/libgmodule-2.0.a
+%{_libdir}/libgobject-2.0.a
+%{_libdir}/libgthread-2.0.a
+
+%files tests
+%{_libexecdir}/installed-tests
+%{_datadir}/installed-tests
+
 %changelog
+* Tue Jun 06 2017 Colin Walters <walters@verbum.org> - 2.50.3-3
+- Add patch to fix use-after-free in GDBus
+- Resolves: #1437669
+
+* Thu Mar 16 2017 Colin Walters <walters@verbum.org> - 2.50.3-2
+- Add patch to remove debug print in fam
+- Resolves: #1396386
+
+* Mon Feb 13 2017 Kalev Lember <klember@redhat.com> - 2.50.3-1
+- Update to 2.50.3
+- Resolves: #1386874
+
+* Thu Nov 10 2016 Kalev Lember <klember@redhat.com> - 2.50.2-1
+- Update to 2.50.2
+- Resolves: #1386874
+
 * Wed Sep 14 2016 Kalev Lember <klember@redhat.com> - 2.46.2-4
 - Backport a patch to fix a segfault in file monitor code
 - Resolves: #1375753
