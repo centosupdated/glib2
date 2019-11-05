@@ -5,12 +5,18 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 1%{?dist}
+Release: 7%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
 URL: http://www.gtk.org
 Source0: http://download.gnome.org/sources/glib/2.56/glib-%{version}.tar.xz
+
+# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+# https://bugzilla.redhat.com/show_bug.cgi?id=1630260
+Patch37: ghmac-gnutls.patch
+# And the BR for this
+BuildRequires: pkgconfig(gnutls)
 
 BuildRequires: chrpath
 BuildRequires: gettext
@@ -40,10 +46,18 @@ Patch01: 0001-gdbus-unix-addresses-test-don-t-g_debug-when-also-te.patch
 # Backported from git master
 Patch10: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
 Patch11: 0001-spawn-add-shebang-line-to-script.patch
+Patch12: 0001-build-sys-Pass-CFLAGS-to-DTRACE.patch
+Patch13: 0001-gfile-Limit-access-to-files-when-copying.patch
 
 # Backported from git glib-2-56 branch
 Patch20: 0001-tests-Allocate-gvariant-data-from-the-heap-to-guaran.patch
 Patch21: 0002-gvariant-test-Also-force-alignment-for-tuple-test-da.patch
+
+# Backported from 2.58 (for 3.32 GNOME rebase)
+Patch30: backport-per-desktop-overrides.patch
+
+# Backported from git
+Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -92,6 +106,9 @@ the functionality of the installed glib2 package.
 
 %prep
 %autosetup -n glib-%{version} -p1
+
+# restore timestamps after patching to appease multilib for .pyc files
+tar vtf %{SOURCE0} | while read mode user size date time name; do touch -d "$date $time" ../$name; done
 
 %build
 autoreconf -f -i
@@ -239,6 +256,27 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Sat Jul 13 2019 Colin Walters <walters@redhat.com> - 2.56.4-7
+- Backport patch for CVE-2019-12450
+  Resolves: #1722101
+
+* Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 2.56.4-5
+- Backport glib2 change needed for accountsservice dbus
+  codegen fix
+  Resolves: #1713081
+
+* Mon Jun 10 2019 Colin Walters <walters@redhat.com> - 2.56.4-4
+- Back GHmac with GnuTLS for FIPS
+- Resolves: #1630260
+
+* Fri May 31 2019 Florian Müllner <fmuellner@redhat.com> - 2.56.4-3
+- Backport per-desktop overrides
+- Resolves: #1715951
+
+* Tue Apr 02 2019 Colin Walters <walters@redhat.com> - 2.56.4-2
+- Add system LDFLAGS
+- Resolves: #1630566
+
 * Mon Jan 14 2019 Kalev Lember <klember@redhat.com> - 2.56.4-1
 - Update to 2.56.4
 - Resolves: #1660859
