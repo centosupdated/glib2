@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 5%{?dist}
+Release: 7%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -47,6 +47,7 @@ Patch01: 0001-gdbus-unix-addresses-test-don-t-g_debug-when-also-te.patch
 Patch10: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
 Patch11: 0001-spawn-add-shebang-line-to-script.patch
 Patch12: 0001-build-sys-Pass-CFLAGS-to-DTRACE.patch
+Patch13: 0001-gfile-Limit-access-to-files-when-copying.patch
 
 # Backported from git glib-2-56 branch
 Patch20: 0001-tests-Allocate-gvariant-data-from-the-heap-to-guaran.patch
@@ -255,6 +256,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Sat Jul 13 2019 Colin Walters <walters@redhat.com> - 2.56.4-7
+- Backport patch for CVE-2019-12450
+  Resolves: #1722101
+
 * Mon Jun 17 2019 Ray Strode <rstrode@redhat.com> - 2.56.4-5
 - Backport glib2 change needed for accountsservice dbus
   codegen fix
