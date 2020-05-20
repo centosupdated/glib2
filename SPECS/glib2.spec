@@ -2,7 +2,7 @@
 
 Name: glib2
 Version: 2.56.1
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -32,6 +32,11 @@ BuildRequires: python-devel
 # built in RHEL7, as some projects use `-Werror` and such.
 Patch0: revert-g-source-remove-critical.patch
 Patch1: add-back-g-memmove.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1777221
+Patch50: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
+Patch51: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
+Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
 
 Patch10001: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
 Patch10002: 0002-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
@@ -227,6 +232,10 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Apr 15 2020 Jens Petersen <petersen@redhat.com> - 2.56.1-6
+- Backport patches for GDBus auth
+  Resolves: #1777221
+
 * Thu Jun 20 2019 Ray Strode <rstrode@redhat.com> - 2.56.1-5
 - Bump release
   Resolves: #1722245
