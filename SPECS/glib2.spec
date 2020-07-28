@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 7%{?dist}
+Release: 8%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -58,6 +58,11 @@ Patch30: backport-per-desktop-overrides.patch
 
 # Backported from git
 Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1777213
+Patch50: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
+Patch51: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
+Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -256,6 +261,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Dec 02 2019 Colin Walters <walters@verbum.org> - 2.56.4-8
+- Backport patches for GDBus auth
+  Resolves: #1777213
+
 * Sat Jul 13 2019 Colin Walters <walters@redhat.com> - 2.56.4-7
 - Backport patch for CVE-2019-12450
   Resolves: #1722101
