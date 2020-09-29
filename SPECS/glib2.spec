@@ -2,7 +2,7 @@
 
 Name: glib2
 Version: 2.56.1
-Release: 5%{?dist}
+Release: 7%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -33,8 +33,16 @@ BuildRequires: python-devel
 Patch0: revert-g-source-remove-critical.patch
 Patch1: add-back-g-memmove.patch
 
-Patch10001: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
-Patch10002: 0002-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
+# https://bugzilla.redhat.com/show_bug.cgi?id=1777221
+Patch10: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
+Patch11: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
+Patch12: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
+
+Patch20: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
+Patch21: 0002-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1722099
+Patch30: 0001-gfile-Limit-access-to-files-when-copying.patch
 
 # for GIO content-type support
 Requires: shared-mime-info
@@ -227,6 +235,14 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_datadir}/installed-tests
 
 %changelog
+* Thu May 14 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.1-7
+- Backport patch to limit access to files when copying (CVE-2019-12450)
+  Resolves: #1722099
+
+* Wed Apr 15 2020 Jens Petersen <petersen@redhat.com> - 2.56.1-6
+- Backport patches for GDBus auth
+  Resolves: #1777221
+
 * Thu Jun 20 2019 Ray Strode <rstrode@redhat.com> - 2.56.1-5
 - Bump release
   Resolves: #1722245
