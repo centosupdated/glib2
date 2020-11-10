@@ -2,7 +2,7 @@
 
 Name: glib2
 Version: 2.56.1
-Release: 7%{?dist}
+Release: 8%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -43,6 +43,9 @@ Patch21: 0002-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1722099
 Patch30: 0001-gfile-Limit-access-to-files-when-copying.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1887862
+Patch40: 0001-gsignal-Plug-g_signal_connect_object-leak.patch
 
 # for GIO content-type support
 Requires: shared-mime-info
@@ -235,6 +238,11 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Oct 14 2020 Ray Strode <rstrode@redhat.com> - 2.56.1-8
+- Backport patch to fix leak in g_signal_connect_object
+  Resolves: 1887862
+  Related: #1717000
+
 * Thu May 14 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.1-7
 - Backport patch to limit access to files when copying (CVE-2019-12450)
   Resolves: #1722099
