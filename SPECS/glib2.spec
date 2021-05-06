@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 10%{?dist}
+Release: 11%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -91,6 +91,9 @@ Patch90: 0001-gbytearray-Do-not-accept-too-large-byte-arrays.patch
 Patch100: 0001-glocalfileoutputstream-Factor-out-a-flag-check.patch
 Patch101: 0002-glocalfileoutputstream-Fix-CREATE_REPLACE_DESTINATIO.patch
 Patch102: 0003-glocalfileoutputstream-Add-a-missing-O_CLOEXEC-flag-.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1938284
+Patch110: 0001-libcharset-Drop-a-redundant-environment-variable.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -289,6 +292,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue May 04 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-11
+- Remove CHARSETALIASDIR environment variable
+  Resolves: #1938284
+
 * Wed Mar 31 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10
 - Fix CVE-2021-27218
   Resolves: #1939072
