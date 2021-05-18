@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 11%{?dist}
+Release: 12%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -94,6 +94,16 @@ Patch102: 0003-glocalfileoutputstream-Add-a-missing-O_CLOEXEC-flag-.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1938284
 Patch110: 0001-libcharset-Drop-a-redundant-environment-variable.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1948988
+Patch120: 0001-Use-atomic-reference-counting-for-GSource.patch
+Patch121: 0002-GMainContext-Fix-GSource-iterator-if-iteration-can-m.patch
+Patch122: 0003-GMainContext-Fix-memory-leaks-and-memory-corruption-.patch
+Patch123: 0004-GMainContext-Move-mutex-unlocking-in-destructor-righ.patch
+Patch124: 0005-gmain-Fix-possible-locking-issue-in-source-unref.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1713
+Patch130: 0001-gmain-g_main_context_check-can-skip-updating-polled-.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -292,6 +302,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed May 05 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-12
+- Fix various problems in GMainContext
+  Resolves: #1948988
+
 * Tue May 04 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-11
 - Remove CHARSETALIASDIR environment variable
   Resolves: #1938284
