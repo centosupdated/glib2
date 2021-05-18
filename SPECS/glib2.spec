@@ -5,17 +5,14 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 8%{?dist}
+Release: 9%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
 URL: http://www.gtk.org
 Source0: http://download.gnome.org/sources/glib/2.56/glib-%{version}.tar.xz
 
-# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
-# https://bugzilla.redhat.com/show_bug.cgi?id=1630260
-Patch37: ghmac-gnutls.patch
-# And the BR for this
+# For ghmac-gnutls.patch
 BuildRequires: pkgconfig(gnutls)
 
 BuildRequires: chrpath
@@ -56,6 +53,10 @@ Patch21: 0002-gvariant-test-Also-force-alignment-for-tuple-test-da.patch
 # Backported from 2.58 (for 3.32 GNOME rebase)
 Patch30: backport-per-desktop-overrides.patch
 
+# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+# https://bugzilla.redhat.com/show_bug.cgi?id=1630260
+Patch37: ghmac-gnutls.patch
+
 # Backported from git
 Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
 
@@ -63,6 +64,11 @@ Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
 Patch50: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
 Patch51: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
 Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
+
+# Mostly from https://gitlab.gnome.org/GNOME/glib/-/commits/master/gio/gkeyfilesettingsbackend.c
+Patch60: keyfile-backend.patch
+# https://gitlab.gnome.org/GNOME/glib/-/issues/1658
+Patch61: CVE-2019-13012.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -261,6 +267,14 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue Nov 10 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-9
+- Update GHmac patch to implement g_hmac_copy()
+  Resolves: #1786538
+- Update keyfile settings backend
+  Resolves: #1728896
+- Fix CVE-2019-13012
+  Resolves: #1728632
+
 * Mon Dec 02 2019 Colin Walters <walters@verbum.org> - 2.56.4-8
 - Backport patches for GDBus auth
   Resolves: #1777213

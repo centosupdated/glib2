@@ -455,7 +455,7 @@ new file mode 100644
 index 000000000..3b4dfb872
 --- /dev/null
 +++ b/glib/ghmac-gnutls.c
-@@ -0,0 +1,151 @@
+@@ -0,0 +1,160 @@
 +/* ghmac.h - data hashing functions
 + *
 + * Copyright (C) 2011  Collabora Ltd.
@@ -539,7 +539,16 @@ index 000000000..3b4dfb872
 +GHmac *
 +g_hmac_copy (const GHmac *hmac)
 +{
-+  g_error ("g_hmac_copy is not available with GnuTLS-backend GHmac");
++  GHmac *copy;
++
++  g_return_val_if_fail (hmac != NULL, NULL);
++
++  copy = g_slice_new0 (GHmac);
++  copy->ref_count = 1;
++  copy->digest_type = hmac->digest_type;
++  copy->hmac = gnutls_hmac_copy (hmac->hmac);
++
++  return copy;
 +}
 +
 +GHmac *
@@ -661,34 +670,6 @@ index c7f28b5b6..a2f9da81c 100644
    c_args : ['-DG_LOG_DOMAIN="GLib"', '-DGLIB_COMPILATION'] + pcre_static_args + glib_hidden_visibility_args
  )
  
-diff --git a/glib/tests/hmac.c b/glib/tests/hmac.c
-index 3ac3206df..5212c2523 100644
---- a/glib/tests/hmac.c
-+++ b/glib/tests/hmac.c
-@@ -1,3 +1,5 @@
-+#include "config.h"
-+
- #include <glib.h>
- #include <string.h>
- #include <stdlib.h>
-@@ -427,6 +429,9 @@ test_hmac_ref_unref (void)
- static void
- test_hmac_copy (void)
- {
-+#ifdef HAVE_GNUTLS
-+  g_test_skip ("No g_hmac_copy with gnutls");
-+#else
-   GHmac *hmac, *check;
- 
-   hmac = g_hmac_new (G_CHECKSUM_SHA256, (guchar*)"aaa", 3);
-@@ -435,6 +440,7 @@ test_hmac_copy (void)
-   g_assert_cmpstr (g_hmac_get_string (hmac), ==, g_hmac_get_string (check));
-   g_hmac_unref (check);
-   g_hmac_unref (hmac);
-+#endif
- }
- 
- static void
 diff --git a/meson.build b/meson.build
 index 0cefee51d..81b16b004 100644
 --- a/meson.build
@@ -700,7 +681,7 @@ index 0cefee51d..81b16b004 100644
 +# gnutls is used optionally by ghmac
 +libgnutls_dep = []
 +if get_option('gnutls')
-+  libgnutls_dep = [dependency('gnutls', version : '>=3.6.7', required : true)]
++  libgnutls_dep = [dependency('gnutls', version : '>=3.6.9', required : true)]
 +  glib_conf.set('HAVE_GNUTLS', 1)
 +endif
 +
