@@ -2,7 +2,7 @@
 
 Name: glib2
 Version: 2.56.1
-Release: 8%{?dist}
+Release: 9%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -46,6 +46,10 @@ Patch30: 0001-gfile-Limit-access-to-files-when-copying.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1887862
 Patch40: 0001-gsignal-Plug-g_signal_connect_object-leak.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2000
+Patch50: CVE-2021-27219.patch
 
 # for GIO content-type support
 Requires: shared-mime-info
@@ -238,6 +242,10 @@ gio-querymodules-%{__isa_bits} %{_libdir}/gio/modules
 %{_datadir}/installed-tests
 
 %changelog
+* Mon May 24 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.1-9
+- Fix CVE-2021-27219
+  Resolves: #1960596
+
 * Wed Oct 14 2020 Ray Strode <rstrode@redhat.com> - 2.56.1-8
 - Backport patch to fix leak in g_signal_connect_object
   Resolves: 1887862
