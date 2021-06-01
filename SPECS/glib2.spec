@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 12%{?dist}
+Release: 13%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -37,73 +37,71 @@ BuildRequires: python3-devel
 # for GIO content-type support
 Recommends: shared-mime-info
 
-# Downstream patches
-Patch01: 0001-gdbus-unix-addresses-test-don-t-g_debug-when-also-te.patch
-
-# Backported from git master
-Patch10: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
-Patch11: 0001-spawn-add-shebang-line-to-script.patch
-Patch12: 0001-build-sys-Pass-CFLAGS-to-DTRACE.patch
-Patch13: 0001-gfile-Limit-access-to-files-when-copying.patch
-
-# Backported from git glib-2-56 branch
-Patch20: 0001-tests-Allocate-gvariant-data-from-the-heap-to-guaran.patch
-Patch21: 0002-gvariant-test-Also-force-alignment-for-tuple-test-da.patch
-
-# Backported from 2.58 (for 3.32 GNOME rebase)
-Patch30: backport-per-desktop-overrides.patch
-
-# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+# Implement RHEL 8 core crypto components policy
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630260
-Patch37: ghmac-gnutls.patch
+# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+Patch0: ghmac-gnutls.patch
 
-# Backported from git
-Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/50
+Patch1: 50.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/309
+Patch2: 309.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/403
+Patch3: 409.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/546
+Patch4: 546.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/876
+Patch5: CVE-2019-12450.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/552
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/569
+Patch6: gvariant-tests.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/105
+Patch7: 105.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/532
+Patch8: 532.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1777213
-Patch50: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
-Patch51: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
-Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1176
+Patch9: 1176.patch
 
-# Mostly from https://gitlab.gnome.org/GNOME/glib/-/commits/master/gio/gkeyfilesettingsbackend.c
-Patch60: keyfile-backend.patch
-# https://gitlab.gnome.org/GNOME/glib/-/issues/1658
-Patch61: CVE-2019-13012.patch
-
-# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
-Patch70: 0001-gstrfuncs-Add-internal-g_memdup2-function.patch
-Patch71: 0002-gio-Use-g_memdup2-instead-of-g_memdup-in-obvious-pla.patch
-Patch72: 0003-gobject-Use-g_memdup2-instead-of-g_memdup-in-obvious.patch
-Patch73: 0004-glib-Use-g_memdup2-instead-of-g_memdup-in-obvious-pl.patch
-Patch74: 0005-gwinhttpfile-Avoid-arithmetic-overflow-when-calculat.patch
-Patch75: 0006-gdatainputstream-Handle-stop_chars_len-internally-as.patch
-Patch76: 0007-gwin32-Use-gsize-internally-in-g_wcsdup.patch
-Patch77: 0008-gkeyfilesettingsbackend-Handle-long-keys-when-conver.patch
-Patch78: 0009-gsocket-Use-gsize-to-track-native-sockaddr-s-size.patch
-Patch79: 0010-gtlspassword-Forbid-very-long-TLS-passwords.patch
-Patch80: 0011-giochannel-Forbid-very-long-line-terminator-strings.patch
-Patch81: 0012-Use-more-g_memdup2.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/450
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/603
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/974
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/984
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/985
+Patch10: keyfile-backend.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/604
+Patch11: CVE-2019-13012.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1942
-Patch90: 0001-gbytearray-Do-not-accept-too-large-byte-arrays.patch
+Patch12: CVE-2021-27218.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2000
+Patch13: CVE-2021-27219.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1981
-Patch100: 0001-glocalfileoutputstream-Factor-out-a-flag-check.patch
-Patch101: 0002-glocalfileoutputstream-Fix-CREATE_REPLACE_DESTINATIO.patch
-Patch102: 0003-glocalfileoutputstream-Add-a-missing-O_CLOEXEC-flag-.patch
+Patch14: CVE-2021-28153.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1938284
-Patch110: 0001-libcharset-Drop-a-redundant-environment-variable.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1369
+Patch15: 1369.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1948988
-Patch120: 0001-Use-atomic-reference-counting-for-GSource.patch
-Patch121: 0002-GMainContext-Fix-GSource-iterator-if-iteration-can-m.patch
-Patch122: 0003-GMainContext-Fix-memory-leaks-and-memory-corruption-.patch
-Patch123: 0004-GMainContext-Move-mutex-unlocking-in-destructor-righ.patch
-Patch124: 0005-gmain-Fix-possible-locking-issue-in-source-unref.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/873
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1353
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1691
+Patch16: gmain-corruption.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1713
-Patch130: 0001-gmain-g_main_context_check-can-skip-updating-polled-.patch
+Patch17: 1713.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -302,6 +300,11 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-13
+- Rename and consolidate existing patches for better maintainability
+- Refresh CVE-2021-27219 patcheset, using better-targeted fixes
+  Resolves: #1939108
+
 * Wed May 05 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-12
 - Fix various problems in GMainContext
   Resolves: #1948988
