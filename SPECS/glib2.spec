@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 9%{?dist}
+Release: 10%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -69,6 +69,16 @@ Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
 Patch60: keyfile-backend.patch
 # https://gitlab.gnome.org/GNOME/glib/-/issues/1658
 Patch61: CVE-2019-13012.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2000
+Patch70: CVE-2021-27219.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1948988
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/873
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1353
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1691
+Patch80: gmain-corruption.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -267,6 +277,12 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10
+- Fix various problems in GMainContext
+  Resolves: #1953553
+- Fix CVE-2021-27219
+  Resolves: #1960600
+
 * Tue Nov 10 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-9
 - Update GHmac patch to implement g_hmac_copy()
   Resolves: #1786538
