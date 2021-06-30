@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 13%{?dist}
+Release: 14%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -300,6 +300,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Jun 23 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-14
+- Refresh GHmac patchset
+- Resolves: #1971533
+
 * Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-13
 - Rename and consolidate existing patches for better maintainability
 - Refresh CVE-2021-27219 patcheset, using better-targeted fixes
