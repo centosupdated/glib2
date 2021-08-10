@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 10%{?dist}
+Release: 10%{?dist}.1
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -73,6 +73,8 @@ Patch61: CVE-2019-13012.patch
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2000
 Patch70: CVE-2021-27219.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1944
+Patch71: CVE-2021-27218.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1948988
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/873
@@ -277,6 +279,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Mon Jul 26 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10.1
+- Fix CVE-2021-27218
+  Resolves: #1974888
+
 * Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10
 - Fix various problems in GMainContext
   Resolves: #1953553
