@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 10%{?dist}.1
+Release: 156%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -37,50 +37,71 @@ BuildRequires: python3-devel
 # for GIO content-type support
 Recommends: shared-mime-info
 
-# Downstream patches
-Patch01: 0001-gdbus-unix-addresses-test-don-t-g_debug-when-also-te.patch
-
-# Backported from git master
-Patch10: 0001-codegen-Change-pointer-casting-to-remove-type-punnin.patch
-Patch11: 0001-spawn-add-shebang-line-to-script.patch
-Patch12: 0001-build-sys-Pass-CFLAGS-to-DTRACE.patch
-Patch13: 0001-gfile-Limit-access-to-files-when-copying.patch
-
-# Backported from git glib-2-56 branch
-Patch20: 0001-tests-Allocate-gvariant-data-from-the-heap-to-guaran.patch
-Patch21: 0002-gvariant-test-Also-force-alignment-for-tuple-test-da.patch
-
-# Backported from 2.58 (for 3.32 GNOME rebase)
-Patch30: backport-per-desktop-overrides.patch
-
-# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+# Implement RHEL 8 core crypto components policy
 # https://bugzilla.redhat.com/show_bug.cgi?id=1630260
-Patch37: ghmac-gnutls.patch
+# https://gitlab.gnome.org/GNOME/glib/merge_requests/903
+Patch0: ghmac-gnutls.patch
 
-# Backported from git
-Patch40: 0001-gdbus-codegen-honor-Property.EmitsChangedSignal-anno.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/50
+Patch1: 50.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/309
+Patch2: 309.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/403
+Patch3: 409.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/546
+Patch4: 546.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/876
+Patch5: CVE-2019-12450.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/552
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/569
+Patch6: gvariant-tests.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/105
+Patch7: 105.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/532
+Patch8: 532.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1777213
-Patch50: 0001-gcredentialsprivate-Document-the-various-private-mac.patch
-Patch51: 0001-GDBus-prefer-getsockopt-style-credentials-passing-AP.patch
-Patch52: 0001-credentials-Invalid-Linux-struct-ucred-means-no-info.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1176
+Patch9: 1176.patch
 
-# Mostly from https://gitlab.gnome.org/GNOME/glib/-/commits/master/gio/gkeyfilesettingsbackend.c
-Patch60: keyfile-backend.patch
-# https://gitlab.gnome.org/GNOME/glib/-/issues/1658
-Patch61: CVE-2019-13012.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/450
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/603
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/974
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/984
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/985
+Patch10: keyfile-backend.patch
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/604
+Patch11: CVE-2019-13012.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1942
+Patch12: CVE-2021-27218.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1927
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2000
-Patch70: CVE-2021-27219.patch
-# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1944
-Patch71: CVE-2021-27218.patch
+Patch13: CVE-2021-27219.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1981
+Patch14: CVE-2021-28153.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=1938284
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1369
+Patch15: 1369.patch
 
 # https://bugzilla.redhat.com/show_bug.cgi?id=1948988
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/873
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1353
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1691
-Patch80: gmain-corruption.patch
+Patch16: gmain-corruption.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1713
+Patch17: 1713.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -279,15 +300,34 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
-* Mon Jul 26 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10.1
-- Fix CVE-2021-27218
-  Resolves: #1974888
+* Thu Jul 01 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-15
+- Fix test failure introduced in previous update
+- Related: #1971533
 
-* Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10
+* Wed Jun 23 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-14
+- Refresh GHmac patchset
+- Resolves: #1971533
+
+* Thu May 20 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-13
+- Rename and consolidate existing patches for better maintainability
+- Refresh CVE-2021-27219 patcheset, using better-targeted fixes
+  Resolves: #1939108
+
+* Wed May 05 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-12
 - Fix various problems in GMainContext
-  Resolves: #1953553
+  Resolves: #1948988
+
+* Tue May 04 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-11
+- Remove CHARSETALIASDIR environment variable
+  Resolves: #1938284
+
+* Wed Mar 31 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-10
+- Fix CVE-2021-27218
+  Resolves: #1939072
 - Fix CVE-2021-27219
-  Resolves: #1960600
+  Resolves: #1939108
+- Fix CVE-2021-28153
+  Resolves: #1939118
 
 * Tue Nov 10 2020 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-9
 - Update GHmac patch to implement g_hmac_copy()
