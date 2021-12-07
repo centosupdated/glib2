@@ -1,6 +1,6 @@
 Name: glib2
 Version: 2.68.4
-Release: 1%{?dist}
+Release: 2%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -21,9 +21,12 @@ Patch1: 1596.patch
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1965
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2194
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2222
-Patch3: 1965.patch
-Patch4: 2194.patch
-Patch5: 2222.patch
+Patch2: 1965.patch
+Patch3: 2194.patch
+Patch4: 2222.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2244
+Patch5: 2244.patch
 
 BuildRequires: chrpath
 BuildRequires: gcc
@@ -110,9 +113,6 @@ the functionality of the installed glib2 package.
 # Bug 1324770: Also explicitly remove PCRE sources since we use --with-pcre=system
 rm glib/pcre/*.[ch]
 
-# We cannot build with GnuTLS in Fedora since there is no gnutls-static
-# subpackage. (glib2-static is needed by qemu in Fedora, but not in RHEL.)
-# Accordingly, we can't build a usable glib2-static in RHEL.
 %meson \
     -Dman=true \
     -Ddtrace=true \
@@ -244,6 +244,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Sep 15 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.68.4-2
+- Fix g_get_user_database_entry() crash when used with nss-systemd
+- Resolves: #2004711
+
 * Sat Aug 21 2021 Kalev Lember <klember@redhat.com> - 2.68.4-1
 - Update to 2.68.4
 
