@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 157%{?dist}
+Release: 158%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -105,6 +105,10 @@ Patch17: 1713.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2244
 Patch18: 2244.patch
+
+# https://bugzilla.redhat.com/show_bug.cgi?id=2014652
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2291
+Patch19: gnetworkmonitornm.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -303,6 +307,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Wed Dec 01 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-158
+- Fix GNetworkMonitor after NetworkManager D-Bus API changes
+- Resolves: #2014652
+
 * Wed Sep 15 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-157
 - Fix g_get_user_database_entry() crash when used with nss-systemd
 - Resolves: #2002126
