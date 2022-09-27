@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 158%{?dist}
+Release: 159%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -109,6 +109,9 @@ Patch18: 2244.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2014652
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2291
 Patch19: gnetworkmonitornm.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/13
+Patch20: 13.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -307,6 +310,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Fri Apr 22 2022 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-159
+- Add --interface-info-[body|header] modes to gdbus-codegen
+- Related: #2061994
+
 * Wed Dec 01 2021 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-158
 - Fix GNetworkMonitor after NetworkManager D-Bus API changes
 - Resolves: #2014652
