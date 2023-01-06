@@ -5,7 +5,7 @@
 
 Name: glib2
 Version: 2.56.4
-Release: 160%{?dist}
+Release: 161%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -116,6 +116,10 @@ Patch20: 13.patch
 # https://bugzilla.redhat.com/show_bug.cgi?id=2125184
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1134.patch
 Patch21: 1134.patch
+
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/54
+# https://gitlab.gnome.org/GNOME/glib/-/merge_requests/400
+Patch22: 54.patch
 
 %description
 GLib is the low-level core library that forms the basis for projects
@@ -314,6 +318,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Tue Jan 03 2023 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-161
+- Backport grefcount API
+- Resolves: #2153205
+
 * Wed Nov 16 2022 Michael Catanzaro <mcatanzaro@redhat.com> - 2.56.4-160
 - Fix G_FILE_COPY_TARGET_DEFAULT_PERMS, should not create private files 
 - Resolves: #2125184
