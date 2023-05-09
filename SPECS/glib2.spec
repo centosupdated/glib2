@@ -1,6 +1,6 @@
 Name: glib2
 Version: 2.68.4
-Release: 5%{?dist}
+Release: 6%{?dist}
 Summary: A library of handy utility functions
 
 License: LGPLv2+
@@ -12,29 +12,24 @@ Source0: http://download.gnome.org/sources/glib/2.68/glib-%{version}.tar.xz
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/903
 Patch0: gnutls-hmac.patch
 
-# Add patches to move applications into systemd scopes in compliance with
-# https://systemd.io/DESKTOP_ENVIRONMENTS/
-# Proposed upstream at https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1596
-Patch1: 1596.patch
-
 # Add GPowerProfileMonitor
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1965
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2194
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2222
-Patch2: 1965.patch
-Patch3: 2194.patch
-Patch4: 2222.patch
+Patch1: 1965.patch
+Patch2: 2194.patch
+Patch3: 2222.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2244
-Patch5: 2244.patch
+Patch4: 2244.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2291
-Patch6: 2291.patch
+Patch5: 2291.patch
 
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/1968
-Patch7: 1968.patch
+Patch6: 1968.patch
 # https://gitlab.gnome.org/GNOME/glib/-/merge_requests/2435
-Patch8: 2435.patch
+Patch7: 2435.patch
 
 BuildRequires: chrpath
 BuildRequires: gcc
@@ -252,6 +247,10 @@ glib-compile-schemas %{_datadir}/glib-2.0/schemas &> /dev/null || :
 %{_datadir}/installed-tests
 
 %changelog
+* Fri Dec 02 2022 Michael Catanzaro <mcatanzaro@redhat.com> - 2.68.4-6
+- Drop gdesktopappinfo patchset
+- Resolves: #2150307
+
 * Fri Jan 21 2022 Michael Catanzaro <mcatanzaro@redhat.com> - 2.68.4-5
 - Add one more upstream patch to gspawn patchset
 - Related: #1910092
